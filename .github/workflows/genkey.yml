@@ -1,0 +1,21 @@
+name: Generate keystore
+on: workflow_dispatch
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create keystore
+        run: |
+          mkdir out
+          P=$(openssl rand -hex 12)
+          keytool -genkeypair -keystore out/wafr.keystore -alias wafr \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$P" -keypass "$P" \
+            -dname "CN=Wafr, O=belabbesdjalal, C=DZ"
+          base64 -w0 out/wafr.keystore > out/keystore_base64.txt
+          printf 'KEYSTORE_PASSWORD=%s\nKEY_PASSWORD=%s\nKEY_ALIAS=wafr\n' "$P" "$P" > out/passwords.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wafr-keystore
+          path: out/
+          retention-days: 1
